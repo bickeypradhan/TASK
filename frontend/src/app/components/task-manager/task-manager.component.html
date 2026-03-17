@@ -1,0 +1,122 @@
+<div class="task-manager">
+  <!-- Header -->
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <span class="logo-icon">✦</span>
+        <h1>Task Manager</h1>
+      </div>
+      <p class="subtitle">Organize your work, achieve more</p>
+    </div>
+  </header>
+
+  <!-- Stats Bar -->
+  <div class="stats-bar">
+    <div class="stat-card" (click)="setFilter('all')" [class.active]="activeFilter === 'all'">
+      <span class="stat-number">{{ getTaskCount('all') }}</span>
+      <span class="stat-label">Total</span>
+    </div>
+    <div class="stat-card" (click)="setFilter('pending')" [class.active]="activeFilter === 'pending'">
+      <span class="stat-number">{{ getTaskCount('pending') }}</span>
+      <span class="stat-label">Pending</span>
+    </div>
+    <div class="stat-card" (click)="setFilter('in-progress')" [class.active]="activeFilter === 'in-progress'">
+      <span class="stat-number">{{ getTaskCount('in-progress') }}</span>
+      <span class="stat-label">In Progress</span>
+    </div>
+    <div class="stat-card" (click)="setFilter('completed')" [class.active]="activeFilter === 'completed'">
+      <span class="stat-number">{{ getTaskCount('completed') }}</span>
+      <span class="stat-label">Completed</span>
+    </div>
+  </div>
+
+  <!-- Add Task Button -->
+  <div class="add-section">
+    <button class="btn-add" (click)="toggleForm()">
+      <span class="btn-icon">{{ showForm ? '✕' : '+' }}</span>
+      {{ showForm ? 'Cancel' : 'Add New Task' }}
+    </button>
+  </div>
+
+  <!-- Add Task Form -->
+  @if (showForm) {
+    <div class="form-card">
+      <h2 class="form-title">Create New Task</h2>
+      <div class="form-group">
+        <label for="title">Title</label>
+        <input type="text" id="title" [(ngModel)]="newTitle" placeholder="Enter task title..." />
+      </div>
+      <div class="form-group">
+        <label for="description">Description</label>
+        <textarea id="description" [(ngModel)]="newDescription" placeholder="Enter task description..." rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label for="status">Status</label>
+        <select id="status" [(ngModel)]="newStatus">
+          <option value="pending">Pending</option>
+          <option value="in-progress">In Progress</option>
+          <option value="completed">Completed</option>
+        </select>
+      </div>
+      <button class="btn-submit" (click)="addTask()">
+        <span>🚀</span> Create Task
+      </button>
+    </div>
+  }
+
+  <!-- Task List -->
+  <div class="task-list">
+    @if (filteredTasks.length === 0) {
+      <div class="empty-state">
+        <span class="empty-icon">📋</span>
+        <p>No tasks found</p>
+        <span class="empty-sub">Click "Add New Task" to get started</span>
+      </div>
+    }
+
+    @for (task of filteredTasks; track task._id) {
+      <div class="task-card" [class]="getStatusClass(task.status)">
+        @if (editingTask && editingTask._id === task._id) {
+          <!-- Edit Mode -->
+          <div class="edit-form">
+            <div class="form-group">
+              <input type="text" [(ngModel)]="editTitle" placeholder="Task title..." />
+            </div>
+            <div class="form-group">
+              <textarea [(ngModel)]="editDescription" placeholder="Description..." rows="2"></textarea>
+            </div>
+            <div class="form-group">
+              <select [(ngModel)]="editStatus">
+                <option value="pending">Pending</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+            </div>
+            <div class="edit-actions">
+              <button class="btn-save" (click)="saveEdit()">✓ Save</button>
+              <button class="btn-cancel" (click)="cancelEdit()">✕ Cancel</button>
+            </div>
+          </div>
+        } @else {
+          <!-- View Mode -->
+          <div class="task-header">
+            <h3 class="task-title">{{ task.title }}</h3>
+            <span class="status-badge" [class]="getStatusClass(task.status)">
+              {{ getStatusLabel(task.status) }}
+            </span>
+          </div>
+          @if (task.description) {
+            <p class="task-desc">{{ task.description }}</p>
+          }
+          <div class="task-footer">
+            <span class="task-date">{{ task.createdAt | date:'medium' }}</span>
+            <div class="task-actions">
+              <button class="btn-edit" (click)="startEdit(task)" title="Edit">✎</button>
+              <button class="btn-delete" (click)="deleteTask(task._id!)" title="Delete">🗑</button>
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>
